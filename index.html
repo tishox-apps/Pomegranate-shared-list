@@ -155,6 +155,17 @@
     padding-left: 8px;
   }
   .item.done .qty { color: var(--done); }
+  .note {
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+    margin-top: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--teal);
+  }
+  .note svg { flex: 0 0 auto; width: 12px; height: 12px; margin-top: 2px; }
+  .item.done .note { color: var(--done); }
   /* A tap that hasn't reached the server yet (poor signal, offline) still
      shows as ticked — this small dot is the only hint it's not saved yet. */
   .item.pending .box { position: relative; }
@@ -955,6 +966,14 @@ function checkIcon() {
   return '<svg viewBox="0 0 24 24"><polyline points="4 13 9 18 20 6"/></svg>';
 }
 
+// Mirrors app/src/components/icons/TagIcon.tsx.
+function tagIcon() {
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M20.59 13.41L13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>' +
+    '<circle cx="6.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>' +
+    "</svg>";
+}
+
 // buildItems() in the app stores "—" as a placeholder when an ingredient
 // has no real, summable quantity — shown inline next to the name there, but
 // worth hiding entirely here rather than giving it its own line for just a dash.
@@ -962,17 +981,21 @@ function hasRealQty(qty) {
   return !!qty && qty !== "—";
 }
 
-function renderItem(key, name, qty, done) {
+function renderItem(key, name, qty, note, done) {
   const row = document.createElement("div");
   const isPending = !!pendingFlips[key];
   row.className = "item" + (done ? " done" : "") + (isPending ? " pending" : "");
   row.dataset.key = key;
   const showQty = hasRealQty(qty);
+  const showNote = !!note;
   row.innerHTML =
     '<div class="box">' + checkIcon() + "</div>" +
-    '<div class="text"><div class="name"></div></div>' +
+    '<div class="text"><div class="name"></div>' +
+    (showNote ? '<div class="note">' + tagIcon() + '<span></span></div>' : "") +
+    "</div>" +
     (showQty ? '<div class="qty"></div>' : "");
   row.querySelector(".name").textContent = name;
+  if (showNote) row.querySelector(".note span").textContent = note;
   if (showQty) row.querySelector(".qty").textContent = qty;
   row.addEventListener("click", () => toggle(key));
   return row;
@@ -1134,6 +1157,7 @@ function render(list) {
       key: it.key,
       name: it.name,
       qty: it.qty,
+      note: it.note,
       done: desiredDone(it.key, !!it.done),
     });
   });
@@ -1166,7 +1190,7 @@ function render(list) {
         '<div class="card"></div>';
       group.querySelector("h2 span").textContent = aisle;
       const card = group.querySelector(".card");
-      items.forEach((it) => card.appendChild(renderItem(it.key, it.name, it.qty, it.done)));
+      items.forEach((it) => card.appendChild(renderItem(it.key, it.name, it.qty, it.note, it.done)));
       groupsEl.appendChild(group);
     });
 
