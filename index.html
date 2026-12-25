@@ -315,7 +315,6 @@
     font-size: 11px;
     line-height: 1.3;
   }
-  .photo-credit a { color: #fff; }
   .page-body {
     display: grid;
     grid-template-columns: 1fr;
@@ -850,27 +849,20 @@ function renderFooterCredit(container, sharedByName) {
 
 // Credits a recipe's hero photo back to the site it was found on via
 // "Search web" (see photo_credits in the app's schema.sql) — get_shared_recipe
-// only ever returns a source/url pair for a web photo, never for the
-// owner's own device photo, so no credit means nothing to show at all.
-// sourceName is scraped from a third-party search result, same trust level
-// as sharedByName above, so built the same safe way (never innerHTML).
-function renderPhotoCredit(container, sourceName, sourceUrl) {
+// only ever returns a source name for a web photo, never for the owner's
+// own device photo, so no credit means nothing to show at all. Site name
+// only, deliberately not a link to the source page — the recipe actually
+// found there may differ from this one, so a link could wrongly imply
+// it's the same recipe. sourceName is scraped from a third-party search
+// result, same trust level as sharedByName above, so built the same safe
+// way (never innerHTML).
+function renderPhotoCredit(container, sourceName) {
   container.innerHTML = "";
   if (!sourceName) {
     container.classList.add("hidden");
     return;
   }
-  container.appendChild(document.createTextNode("Photo: "));
-  if (sourceUrl) {
-    const link = document.createElement("a");
-    link.href = sourceUrl;
-    link.target = "_blank";
-    link.rel = "noopener";
-    link.textContent = sourceName;
-    container.appendChild(link);
-  } else {
-    container.appendChild(document.createTextNode(sourceName));
-  }
+  container.appendChild(document.createTextNode("Photo: " + sourceName));
   container.classList.remove("hidden");
 }
 
@@ -1351,7 +1343,7 @@ function renderRecipe(recipe) {
   } else {
     recipeHeroEl.classList.add("hidden");
   }
-  renderPhotoCredit(recipePhotoCreditEl, recipe.photo_credit_source, recipe.photo_credit_url);
+  renderPhotoCredit(recipePhotoCreditEl, recipe.photo_credit_source);
 
   recipeTagsEl.innerHTML = "";
   (recipe.tags || []).forEach((tag) => {
